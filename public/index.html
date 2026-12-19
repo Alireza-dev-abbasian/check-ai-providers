@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ai-provider-test</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/vendor/marked/marked.umd.js" defer></script><script src="/vendor/dompurify/purify.min.js" defer></script><script src="/app.js" defer></script></head>
+<body><main><header class="page-header"><div><span class="eyebrow">آزمایشگاه هوش مصنوعی نشران</span><h1>حساب خودت، مدل انتخابی تو</h1><p>سرویس را متصل کن، یک مدل انتخاب کن و پاسخ و مصرف واقعی را ببین.</p></div><span class="local-badge">فقط روی localhost · حافظه موقت</span></header>
+<nav aria-label="بخش‌های صفحه"><a href="#connections">۱. اتصال سرویس</a><a href="#chatPanel">۲. گفت‌وگو</a><a href="#modelPanel">مدل‌ها</a><a href="#comparePanel">مقایسه</a><a href="#debugPanel">گزارش درخواست‌ها</a></nav>
+<p class="intro-note">کلیدها و پیام‌ها فقط در حافظه‌اند. «بررسی اتصال» و «دریافت مدل‌ها» فقط اطلاعات سرویس را می‌گیرند و پیام تولید نمی‌کنند. سهمیه حساب با آمار محلی فرق دارد. N/A یعنی سرویس اطلاعات نداده است.</p>
+<div class="safety-panel"><label><input id="freeOnly" type="checkbox" checked> Free Only Mode — فقط درخواست با قیمت صفر تأییدشده</label>
+<p>برای حساب‌های دارای اعتبار رایگان ولی مدل پولی، Free Only درخواست را مسدود می‌کند. خاموش کردن آن اجازه مصرف اعتبار و ایجاد هزینه می‌دهد.</p>
+</div><output id="notice" role="status"></output>
+<details id="connections" class="panel" open><summary><span class="step">۱</span> اتصال سرویس‌ها <small>برای شروع، یک سرویس را باز کنید</small></summary><p class="section-help">ترتیب کار: کلید را وارد کنید ← ذخیره اتصال ← دریافت مدل‌ها. ساخت کلید از لینک داخل هر سرویس انجام می‌شود.</p><div id="providers"></div></details>
+<fieldset id="chatPanel" class="panel"><legend><span class="step">۲</span> گفت‌وگو با مدل</legend><p class="section-help">سرویس متصل‌شده و مدل را انتخاب کنید. جزئیات مصرف زیر هر پاسخ نمایش داده می‌شود.</p><div class="chat-selectors">
+<label>سرویس <select id="provider"></select></label><label>مدل <select id="model"></select></label>
+<label>Model ID دستی <input id="manualModel" placeholder="اختیاری؛ Free Only بررسی می‌کند" dir="ltr"></label>
+</div><p id="connectionStatus" class="connection-status"></p><p id="remainingQuota">Remaining Quota: N/A</p>
+<label><input id="carry" type="checkbox"> هنگام تغییر مدل یا Provider، تاریخچه فعلی را به مدل جدید ارسال کن</label>
+<button id="newChat">گفت‌وگوی جدید</button><button id="clearChat">پاک‌کردن پیام‌ها</button>
+<div id="sessionSummary" class="session-summary"></div><details class="raw-details"><summary>جزئیات مصرف همین نشست</summary><pre id="session"></pre></details><details class="chat-settings"><summary>تنظیمات گفت‌وگو و تولید پاسخ</summary>
+<label>System Prompt <textarea id="system" rows="2"></textarea></label>
+<label><input id="stream" type="checkbox" checked> Streaming</label><label>Temperature (خالی = پیش‌فرض سرویس) <input id="temperature" type="number" min="0" max="2" step="0.1" value="0.7"></label><label>Max Output Tokens <input id="maxTokens" type="number" min="1" max="131072" value="1024"></label>
+</details><div id="messages" aria-live="polite"></div>
+<label>پیام شما <textarea id="message" rows="4" placeholder="Enter: ارسال / Shift+Enter: خط جدید"></textarea></label>
+<button id="send">ارسال پیام</button><button id="stop" disabled>توقف پاسخ</button><button id="regenerate">تولید دوباره پاسخ</button>
+</fieldset>
+<fieldset id="modelPanel" class="panel"><legend>فهرست مدل‌ها</legend><p class="section-help">پس از «دریافت مدل‌ها» در کارت سرویس، مدل‌های آن حساب اینجا نمایش داده می‌شوند. برای مقایسه، کنار مدل تیک بزنید.</p><label>جست‌وجوی مدل <input id="search" type="search"></label><label><input id="freeModels" type="checkbox"> فقط مدل‌های رایگان</label><p>قیمت‌ها با واحد منبع نشان داده می‌شوند. فهرست عمومی مدل‌ها لزوماً مجوز حساب نیست. Free tier یک حساب، قیمت مدل را صفر نمی‌کند.</p><div id="models"></div></fieldset>
+<fieldset id="comparePanel" class="panel"><legend>مقایسه مدل‌ها</legend><p>از جدول مدل‌ها چند مدل را انتخاب کنید. فقط با کلیک زیر، برای هر مدل انتخاب‌شده یک درخواست ارسال می‌شود. بدون Retry و Fallback.</p>
+<textarea id="comparePrompt" rows="3">برای یک فروشگاه اینترنتی قهوه، یک کپشن حرفه‌ای و خلاقانه اینستاگرام به زبان فارسی بنویس. متن طبیعی، جذاب و غیرکلیشه‌ای باشد.</textarea><button id="compare">مقایسه مدل‌های انتخاب‌شده</button><button id="stopCompare" disabled>توقف مقایسه</button><div id="comparison"></div></fieldset>
+<details id="debugPanel" class="panel"><summary>گزارش درخواست‌ها و جزئیات فنی <small>اطلاعات محرمانه حذف می‌شوند</small></summary><div id="requests"></div></details>
+<footer>داده‌ها فقط در حافظه موقت‌اند · N/A یعنی سرویس اطلاعات را ارائه نکرده · هیچ درخواست تولیدی خودکار ارسال نمی‌شود</footer></main></body></html>
